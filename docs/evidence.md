@@ -1,4 +1,4 @@
-# Frankfurt pilot verification
+# OCI pilot verification
 
 On 17 December 2026 a description-only edit to the demo renderer policy produced a real UpdatePolicy event. The permissions did not change. There was no manual log upload, metric submission or email. All times are UTC and rounded down to the second.
 

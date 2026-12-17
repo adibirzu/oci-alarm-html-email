@@ -8,7 +8,7 @@
 
 ## Continuous Audit demo
 
-[Verified Frankfurt run and delivery timeline](docs/evidence.md) · One real policy update, one metric match and two Outlook receipts. The first Function invocation timed out. The automatic retry succeeded.
+[Verified OCI test and delivery timeline](docs/evidence.md) · One real policy update, one metric match and two Outlook receipts. The first Function invocation timed out. The automatic retry succeeded.
 
 ![IAM policy alert architecture](docs/architecture.png)
 
