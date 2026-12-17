@@ -1,0 +1,11 @@
+__pycache__/
+.venv/
+.ruff_cache/
+.env*
+*.pem
+*.key
+*.log
+*.docx
+*.png
+*.jpg
+.DS_Store
