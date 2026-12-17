@@ -37,3 +37,14 @@ Allow any-user to read compartments in tenancy where all {request.principal.type
 ```
 
 Revoke external grants when retiring the task. Restrict publish permissions on the notification topic. Treat previews, logs, state files, addresses and all stack variables as private. Never pass a Git token or OCI signing key as a stack variable.
+
+## Continuous Audit option
+
+Enable this only in a dedicated demo. The stack needs authority to manage a service connector in the compartment, manage scheduled tasks, and create policies in the compartment and at the root. Review audit.tf before applying. The operator must be allowed to delegate the permissions in those policies.
+
+- The connector principal can read Audit in the source compartment. Its filter selects UpdatePolicy and the exact renderer policy OCID. The filter is configuration, not an IAM boundary. Restrict who can edit the connector.
+- Upload permission is constrained by both the connector OCID and destination Log Analytics group OCID.
+- The root policy grants query execution, job and lookup reads and compartment metadata to the task's scheduled_task_id only. The Terraform id includes a path and does not match the IAM principal.
+- Existing compartment grants for the scheduled task remain necessary. Review the bootstrap scope before creation. Keep log access local and restrict publishing to the chosen metric namespace.
+
+See [Oracle's ingestion guide](https://docs.oracle.com/en-us/iaas/log-analytics/doc/ingest-logs-from-other-oci-services-using-service-connector.html) and [Logging connector setup](https://docs.oracle.com/en-us/iaas/Content/connector-hub/create-service-connector-logging-source.htm).

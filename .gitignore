@@ -17,3 +17,7 @@ output/
 *.tfvars*
 *.eml
 *.pdf
+
+# Reviewed diagrams generated from the editable Excalidraw sources
+!docs/architecture.png
+!docs/workflow.png

@@ -28,3 +28,7 @@ Record the full SHA and repository OCID. A repository may already contain an ini
 5. The [optional detection examples](detections/README.md) require mapping to your own Audit data. No live security detections are enabled by default.
 
 Use a separate project for another independent stack because the project log is shared at the project level. Keep the source repository and project outside stack teardown. Review bucket retention before destruction.
+
+## Enable the continuous demo
+
+Follow the [Audit and Log Analytics walkthrough](docs/continuous.md) after preview. It includes the saved search, connector filter, schedule variables, verification and teardown. Real events can reveal the actor and source IP. Restrict the mailbox and log group before enabling delivery.

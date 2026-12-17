@@ -47,6 +47,8 @@ variableGroups:
   - enable_schedule
   - offset_seconds
   - repeat_count
+  - continuous_audit
+  - audit_group_id
 variables:
   region:
     title: Region
@@ -235,3 +237,14 @@ variables:
     type: string
     required: false
     default: ''
+  continuous_audit:
+    type: boolean
+    default: false
+    title: Forward renderer policy changes from Audit
+  audit_group_id:
+    type: string
+    required: false
+    title: Existing Log Analytics group OCID
+  tenancy_ocid:
+    type: oci:identity:tenancy:id
+    visible: false

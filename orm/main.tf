@@ -107,7 +107,7 @@ resource "oci_log_analytics_namespace_scheduled_task" "search" {
 }
 output "function_id" { value = oci_functions_function.renderer.id }
 output "alarm_id" { value = oci_monitoring_alarm.alerts.id }
-output "task_id" { value = try(oci_log_analytics_namespace_scheduled_task.search[0].id, null) }
+output "task_id" { value = try(oci_log_analytics_namespace_scheduled_task.search[0].scheduled_task_id, null) }
 output "state_bucket" { value = local.bucket }
 resource "oci_functions_application" "app" {
   count                      = var.application_ocid == "" ? 1 : 0

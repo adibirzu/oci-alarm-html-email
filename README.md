@@ -1,8 +1,20 @@
 # OCI alarm email tables
 
+> **Demo only.** This independent project is not an official Oracle product. It is not intended for production use. Customers who choose to use it in production assume full responsibility for that decision, including security, compliance, costs, support and operations.
+
 [![Deploy to Oracle Cloud](https://oci-resourcemanager-plugin.plugins.oci.oraclecloud.com/latest/deploy-to-oracle-cloud.svg)](https://cloud.oracle.com/resourcemanager/stacks/create?zipUrl=https://raw.githubusercontent.com/adibirzu/oci-alarm-html-email/main/dist/oci-alert-orm.zip)
 
 **Managed build** — choose a dedicated OCI DevOps repository containing the [build specification](build_spec.yaml) and [Function source](function/), its full commit SHA and a subnet. Resource Manager orchestrates a native x86 build, private OCIR delivery and digest-pinned Function deployment. A prebuilt image remains optional. Review [IAM](orm/IAM.md) and Plan before Apply. Preview is enabled by default. The alarm and optional schedule are disabled.
+
+## Continuous Audit demo
+
+[Verified Frankfurt run and delivery timeline](docs/evidence.md) · One real policy update, one metric match and two Outlook receipts. The first Function invocation timed out. The automatic retry succeeded.
+
+![IAM policy alert architecture](docs/architecture.png)
+
+[Deployment and test steps](docs/continuous.md) · [Editable architecture](docs/architecture.excalidraw) · [Workflow](docs/workflow.png) · [Editable workflow](docs/workflow.excalidraw)
+
+With `continuous_audit` enabled, Connector Hub filters the compartment Audit stream to updates of the renderer policy. A scheduled Log Analytics search publishes a metric for Monitoring. The default configuration leaves continuous collection off.
 
 Start with the [source setup and launch steps](START.md). Follow the [Resource Manager guide](orm/README.md) or use the manual instructions below. Try the [Log Analytics demo](DEMO.md) offline first. The stack accepts an existing saved search. Configure scheduler permissions separately.
 
