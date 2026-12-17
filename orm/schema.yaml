@@ -16,6 +16,8 @@ variableGroups:
   - shape
   - image
   - image_digest
+  - repository_ocid
+  - source_commit
 - title: Delivery
   variables:
   - sender
@@ -85,12 +87,14 @@ variables:
     enum:
     - GENERIC_ARM
     - GENERIC_X86
-    default: GENERIC_ARM
+    default: GENERIC_X86
   image:
     title: Image
     type: string
-    required: true
-    description: Private OCIR image URI including version tag, built from function/.
+    required: false
+    description: Leave empty to build from a private OCI DevOps repository. Supply
+      a tagged OCIR image to skip the build.
+    default: ''
   image_digest:
     title: Image digest
     type: string
@@ -99,11 +103,13 @@ variables:
   sender:
     title: Sender
     type: string
-    required: true
+    required: false
+    default: alerts@example.invalid
   recipient:
     title: Recipient
     type: string
-    required: true
+    required: false
+    default: analyst@example.invalid
   sender_compartment_ocid:
     title: Sender compartment ocid
     type: string
@@ -217,5 +223,15 @@ variables:
     description: Zero runs once. One runs twice. Minus one runs indefinitely.
   create_function_policy:
     type: boolean
-    default: false
+    default: true
     title: Create IAM policy for this Function only
+  repository_ocid:
+    title: OCI DevOps source repository OCID
+    type: string
+    required: false
+    default: ''
+  source_commit:
+    title: Reviewed 40-character commit SHA
+    type: string
+    required: false
+    default: ''

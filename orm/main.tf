@@ -35,13 +35,21 @@ resource "oci_monitoring_alarm" "alerts" {
   is_enabled                                    = var.enable_alarm
 }
 resource "oci_functions_function" "renderer" {
+  depends_on = [data.oci_functions_application.existing]
+  lifecycle {
+    precondition {
+      condition     = var.preview_only || (!endswith(var.sender, ".invalid") && !endswith(var.recipient, ".invalid") && var.sender != "" && var.recipient != "")
+      error_message = "Configure sender and recipient before enabling delivery."
+    }
+  }
   application_id     = var.application_ocid != "" ? var.application_ocid : oci_functions_application.app[0].id
   display_name       = var.name
-  image              = var.image
-  image_digest       = var.image_digest == "" ? null : var.image_digest
+  image              = local.function_image
+  image_digest       = local.build ? one(data.oci_artifacts_container_images.built["native"].container_image_collection[0].items).digest : (var.image_digest == "" ? null : var.image_digest)
   memory_in_mbs      = 512
   timeout_in_seconds = 60
   config = {
+    PYTHONPATH         = "/function"
     ALARM_ID           = oci_monitoring_alarm.alerts.id
     FROM_EMAIL         = var.sender
     TO_EMAIL           = var.recipient
@@ -117,17 +125,18 @@ resource "oci_functions_application" "app" {
 }
 variable "create_function_policy" {
   type    = bool
-  default = false
+  default = true
 }
 resource "oci_identity_policy" "renderer" {
   count          = var.create_function_policy ? 1 : 0
   compartment_id = var.compartment_ocid
   name           = "${var.name}-renderer"
   description    = "Limit alert rendering to one function and its private state bucket"
-  statements = [
+  statements = concat([
     "Allow any-user to manage objects in compartment id ${var.compartment_ocid} where all {request.principal.type='fnfunc', request.principal.id='${oci_functions_function.renderer.id}', target.bucket.name='${local.bucket}', any {request.permission='OBJECT_READ', request.permission='OBJECT_CREATE', request.permission='OBJECT_OVERWRITE'}}",
+    ], var.preview_only ? [] : [
     "Allow any-user to use email-family in compartment id ${var.compartment_ocid} where all {request.principal.type='fnfunc', request.principal.id='${oci_functions_function.renderer.id}'}"
-  ]
+  ])
   lifecycle {
     precondition {
       condition     = var.sender_compartment_ocid == "" || var.sender_compartment_ocid == var.compartment_ocid

@@ -1,0 +1,8 @@
+'Log Source' = 'OCI Audit Logs' and 'Log Group' = '<AUDIT_GROUP>'
+and (
+  Event = 'DeleteLog' or
+  Event = 'DeleteLogGroup' or
+  Event = 'DeleteServiceConnector' or
+  Event = 'DeleteAlarm'
+)
+| stats count as Matches by 'User Name', Event, 'Source IP'

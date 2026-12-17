@@ -1,0 +1,17 @@
+version: 0.1
+component: build
+timeoutInSeconds: 1200
+shell: bash
+failImmediatelyOnError: true
+steps:
+  - type: Command
+    name: Build and verify the Function
+    command: |
+      set -eu
+      test "$(uname -m)" = x86_64
+      docker build -t alert-renderer:verified ./function
+      docker run --rm --entrypoint python alert-renderer:verified -c "import func; assert callable(func.handler)"
+outputArtifacts:
+  - name: renderer
+    type: DOCKER_IMAGE
+    location: alert-renderer:verified

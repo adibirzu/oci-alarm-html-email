@@ -26,20 +26,23 @@ variable "nsg_ocid" {
 }
 variable "shape" {
   type    = string
-  default = "GENERIC_ARM"
+  default = "GENERIC_X86"
 }
 variable "image" {
-  type = string
+  default = ""
+  type    = string
 }
 variable "image_digest" {
   type    = string
   default = ""
 }
 variable "sender" {
-  type = string
+  default = "alerts@example.invalid"
+  type    = string
 }
 variable "recipient" {
-  type = string
+  default = "analyst@example.invalid"
+  type    = string
 }
 variable "sender_compartment_ocid" {
   type    = string

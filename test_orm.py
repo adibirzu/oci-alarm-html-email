@@ -41,7 +41,9 @@ class Stack(unittest.TestCase):
         with zipfile.ZipFile(root / package) as archive:
             files = {
                 "README.md",
+                "IAM.md",
                 "main.tf",
+                "build.tf",
                 "variables.tf",
                 "versions.tf",
                 "schema.yaml",
