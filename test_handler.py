@@ -92,3 +92,58 @@ class LiveFormat(unittest.TestCase):
             )
             self.assertIn(b"ExampleUser", store.put_object.call_args_list[0].args[3])
             client.assert_not_called()
+
+
+class SecondaryAlarm(unittest.TestCase):
+    def test_explicit_secondary_only(self):
+        with patch.dict(
+            os.environ, {"ALARM_ID": "primary", "ANALYTICS_ALARM_ID": "analytics"}
+        ):
+            self.assertTrue(func.allowed_alarm("primary"))
+            self.assertTrue(func.allowed_alarm("analytics"))
+            self.assertFalse(func.allowed_alarm("foreign"))
+            self.assertFalse(func.allowed_alarm(""))
+            self.assertFalse(func.allowed_alarm(None))
+
+    def test_mask_resource_ids(self):
+        from test_alert import event, row
+
+        with patch.dict(os.environ, {"MASK_RESOURCE_IDS": "1"}):
+            _, body, state = func.process(
+                event(
+                    rows=[
+                        dict(
+                            row,
+                            resourceId="ocid1.example.fake",
+                            savedSearchId="ocid1.search.fake",
+                        )
+                    ]
+                ),
+                None,
+            )
+            self.assertNotIn("ocid1.", body)
+            self.assertNotIn("ocid1.", str(state))
+            self.assertIn("Masked", body)
+
+
+class CustomPresentation(unittest.TestCase):
+    def test_custom_labels(self):
+        with patch.dict(
+            os.environ,
+            {
+                "TEAM_NAME": "SOC <A>",
+                "PLAYBOOK_TEXT": "Check <ticket>",
+                "SUBJECT_PREFIX": "Demo alerts",
+                "FIELD_ALIASES": '{"User_Name":"Caller"}',
+            },
+        ):
+            from test_alert import event
+
+            subject, body, _ = func.process(event(rows=[{"Caller": "Casey"}]), None)
+            self.assertIn("Demo alerts |", subject)
+            for v in ["SOC &lt;A&gt;", "Check &lt;ticket&gt;", "Casey"]:
+                self.assertIn(v, body)
+
+    def test_header_safety(self):
+        with patch.dict(os.environ, {"SUBJECT_PREFIX": "bad\r\nBcc: recipient"}):
+            self.assertRaises(ValueError, func.process, fire, None)

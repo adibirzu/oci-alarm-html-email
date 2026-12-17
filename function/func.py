@@ -6,6 +6,11 @@ from html import escape
 from pathlib import Path
 from string import Template
 
+if __package__:
+    from .presentation import details, normalize, suffix, console_action
+else:
+    from presentation import details, normalize, suffix, console_action
+
 import oci
 from oci.email_data_plane import EmailDPClient, models
 
@@ -53,9 +58,7 @@ def process(event, previous):
         event.get("notificationType") or alarm.get("notificationType") or "unknown"
     ).strip() == "Split messages per metric stream"
     active = status == "FIRING" and kind != "RESET"
-    rows = [
-        {k: str(r.get(k) or "—") for k in FIELDS} for r in alarm.get("dimensions") or []
-    ]
+    rows = [normalize(r, FIELDS) for r in alarm.get("dimensions") or []]
     state = dict(time=t, rows=rows if active and split and len(rows) == 1 else [])
     note = "Dimensions supplied by Monitoring."
     if not rows:
@@ -67,37 +70,42 @@ def process(event, previous):
             and previous["rows"]
             and t - previous["time"] <= 86400000
         ):
-            rows = previous["rows"]
+            rows = [normalize(r, FIELDS) for r in previous["rows"]]
             note = "Historical context from FIRING at " + utc(previous["time"]) + "."
     if kind == "RESET":
         note += " RESET does not confirm incident resolution."
     if alarm.get("totalMetricsFiring", 0) > len(alarm.get("dimensions") or []):
         note += " Some firing streams lack dimensions in this message."
     headers = "".join(
-        f'<th scope="col" style="padding:10px 3px;overflow-wrap:anywhere">{k}</th>'
+        f'<th scope="col" style="padding:12px 6px;overflow-wrap:anywhere;word-break:break-word">{k}</th>'
         for k in FIELDS
     )
     cells = "".join(
         "<tr>"
         + "".join(
-            f'<td style="padding:12px 6px;border:1px solid #ccd5d5;word-break:break-all;vertical-align:top">{escape(r[k])}</td>'
+            f'<td data-field="{k}" style="padding:12px 6px;line-height:1.45;border:1px solid #d7e2e7;overflow-wrap:anywhere;word-wrap:break-word;vertical-align:top">{escape(r[k])}</td>'
             for k in FIELDS
         )
         + "</tr>"
         for r in rows
     )
+    prefix = os.getenv("SUBJECT_PREFIX") or "OCI Monitoring"
+    if len(prefix) > 64 or not prefix.isprintable():
+        raise ValueError("Invalid subject prefix")
     html = TEMPLATE.substitute(
+        team=escape(os.getenv("TEAM_NAME") or "SOC"),
         kind=kind,
         severity=severity,
         status=status,
         time=utc(t),
-        color="#a33620" if active else "#465769",
+        **details(alarm, rows, active, bool(rows and not alarm.get("dimensions"))),
         note=note,
+        action=console_action(),
         headers=headers,
         rows=cells
         or '<tr><td colspan="6" style="padding:14px">No dimensions available</td></tr>',
     )
-    return f"OCI Monitoring | {kind} | {severity}", html, state
+    return f"{prefix} | {kind} | {severity}" + suffix(rows), html, state
 
 
 def email_request(sender, recipient, compartment, subject, html):
@@ -111,13 +119,20 @@ def email_request(sender, recipient, compartment, subject, html):
     )
 
 
+def allowed_alarm(alarm_id):
+    return bool(alarm_id) and alarm_id in (
+        os.environ["ALARM_ID"],
+        os.getenv("ANALYTICS_ALARM_ID"),
+    )
+
+
 def handler(ctx, data=None):
     event = json.loads(data.getvalue())
     if isinstance(event.get("Message"), str):
         event = json.loads(event["Message"])
     (alarm,) = event["alarmMetaData"]
     env = os.environ
-    if alarm["id"] != env["ALARM_ID"]:
+    if not allowed_alarm(alarm["id"]):
         raise ValueError("Unexpected alarm")
     signer = oci.auth.signers.get_resource_principals_signer()
     store = oci.object_storage.ObjectStorageClient({}, signer=signer)

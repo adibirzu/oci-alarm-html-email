@@ -1,0 +1,221 @@
+title: Log Analytics HTML alerts
+description: Route a split Monitoring alarm through a Python Function. Preview mode
+  is enabled by default.
+schemaVersion: 1.1.0
+version: 1.0.0
+locale: en
+variableGroups:
+- title: Deployment
+  variables:
+  - region
+  - compartment_ocid
+  - name
+  - application_ocid
+  - subnet_ocid
+  - nsg_ocid
+  - shape
+  - image
+  - image_digest
+- title: Delivery
+  variables:
+  - sender
+  - recipient
+  - sender_compartment_ocid
+  - preview_only
+  - mask_ids
+  - create_function_policy
+- title: Message
+  variables:
+  - team_name
+  - subject_prefix
+  - playbook
+  - field_aliases
+  - explorer_url
+  - count_query
+- title: Detection
+  variables:
+  - metric_namespace
+  - metric_name
+  - interval_minutes
+  - threshold
+  - mql_override
+  - severity
+  - enable_alarm
+  - saved_search_ocid
+  - enable_schedule
+  - offset_seconds
+  - repeat_count
+variables:
+  region:
+    title: Region
+    type: oci:identity:region:name
+    required: true
+  compartment_ocid:
+    title: Compartment ocid
+    type: oci:identity:compartment:id
+    required: true
+  name:
+    title: Name
+    type: string
+    required: false
+    default: soc-alert
+  application_ocid:
+    title: Application ocid
+    type: string
+    required: false
+    default: ''
+    description: Use an existing Functions application, or leave empty and specify
+      a subnet.
+  subnet_ocid:
+    title: Subnet ocid
+    type: string
+    required: false
+    default: ''
+    description: Required for a new application. Provide access to OCIR, Object Storage
+      and Email Delivery.
+  nsg_ocid:
+    title: Nsg ocid
+    type: string
+    required: false
+    default: ''
+  shape:
+    title: Shape
+    type: enum
+    required: false
+    enum:
+    - GENERIC_ARM
+    - GENERIC_X86
+    default: GENERIC_ARM
+  image:
+    title: Image
+    type: string
+    required: true
+    description: Private OCIR image URI including version tag, built from function/.
+  image_digest:
+    title: Image digest
+    type: string
+    required: false
+    default: ''
+  sender:
+    title: Sender
+    type: string
+    required: true
+  recipient:
+    title: Recipient
+    type: string
+    required: true
+  sender_compartment_ocid:
+    title: Sender compartment ocid
+    type: string
+    required: false
+    default: ''
+  preview_only:
+    title: Preview only
+    type: boolean
+    required: false
+    default: true
+    description: Write HTML previews to the private bucket instead of submitting mail.
+  mask_ids:
+    title: Mask ids
+    type: boolean
+    required: false
+    default: true
+  team_name:
+    title: Team name
+    type: string
+    required: false
+    default: SOC
+  subject_prefix:
+    title: Subject prefix
+    type: string
+    required: false
+    default: OCI Monitoring
+  playbook:
+    title: Playbook
+    type: string
+    required: false
+    default: ''
+  field_aliases:
+    title: Field aliases
+    type: string
+    required: false
+    default: '{}'
+    description: JSON object mapping canonical column names to emitted dimension names.
+  explorer_url:
+    title: Explorer url
+    type: string
+    required: false
+    default: ''
+  count_query:
+    title: Count query
+    type: string
+    required: false
+    default: ''
+    description: Exact metricValues key when the metric represents a count.
+  metric_namespace:
+    title: Metric namespace
+    type: string
+    required: false
+    default: soc_alerts
+  metric_name:
+    title: Metric name
+    type: string
+    required: false
+    default: AdminChanges
+  interval_minutes:
+    title: Interval minutes
+    type: integer
+    required: false
+    default: 5
+  threshold:
+    title: Threshold
+    type: integer
+    required: false
+    default: 0
+  mql_override:
+    title: Mql override
+    type: string
+    required: false
+    default: ''
+  severity:
+    title: Severity
+    type: enum
+    required: false
+    enum:
+    - INFO
+    - WARNING
+    - ERROR
+    - CRITICAL
+    default: INFO
+  enable_alarm:
+    title: Enable alarm
+    type: boolean
+    required: false
+    default: false
+  saved_search_ocid:
+    title: Saved search ocid
+    type: string
+    required: false
+    default: ''
+    description: Existing Log Analytics management saved search. Required for the
+      optional schedule.
+  enable_schedule:
+    title: Enable schedule
+    type: boolean
+    required: false
+    default: false
+  offset_seconds:
+    title: Offset seconds
+    type: integer
+    required: false
+    default: 60
+  repeat_count:
+    title: Repeat count
+    type: integer
+    required: false
+    default: 0
+    description: Zero runs once. One runs twice. Minus one runs indefinitely.
+  create_function_policy:
+    type: boolean
+    default: false
+    title: Create IAM policy for this Function only

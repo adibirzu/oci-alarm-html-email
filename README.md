@@ -1,5 +1,13 @@
 # OCI alarm email tables
 
+[![Deploy to Oracle Cloud](https://oci-resourcemanager-plugin.plugins.oci.oraclecloud.com/latest/deploy-to-oracle-cloud.svg)](https://cloud.oracle.com/resourcemanager/stacks/create?zipUrl=https://raw.githubusercontent.com/adibirzu/oci-alarm-html-email/main/dist/oci-alert-orm.zip)
+
+**Before you deploy**, build the Python Function in [function/](function/) and push it to your own OCI Container Registry. The button loads the [Terraform ZIP](dist/oci-alert-orm.zip) into Resource Manager. You supply the image, application or subnet, approved sender and recipient. Review the plan before applying. Preview is on by default. Alarm, schedule and optional Function IAM creation start disabled.
+
+Follow the [Resource Manager guide](orm/README.md) or use the manual instructions below. Try the [Log Analytics demo](DEMO.md) offline first. The stack accepts an existing saved search. Configure scheduler permissions separately.
+
+To rebuild the package after editing Terraform, run `(cd orm && zip -X ../dist/oci-alert-orm.zip README.md main.tf variables.tf versions.tf schema.yaml)` and run the test suite.
+
 Turn a raw Oracle Cloud Infrastructure Monitoring notification into an HTML investigation table. The Python Function uses resource principals, private Object Storage for stream state, and Email Delivery over HTTPS. This independent example is intended for a nonproduction pilot.
 
 | Event | resourceId | User_Name | Source_IP | savedSearch | savedSearchId |

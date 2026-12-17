@@ -1,0 +1,7 @@
+'Log Source' = 'OCI Audit Logs'
+and (
+  Event like 'Create%' or Event like 'Update%' or Event like 'Delete%'
+  or Event like 'Change%' or Event like 'Set%' or Event like 'Attach%'
+  or Event like 'Detach%' or Event = 'RestartContainerInstance'
+)
+| stats count as Matches by 'User Name', Event, 'Source IP'
