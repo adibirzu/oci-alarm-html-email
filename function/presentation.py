@@ -16,6 +16,10 @@ def normalize(row, fields):
         for k in ("resourceId", "savedSearchId"):
             if result[k].startswith("ocid1."):
                 result[k] = "Masked"
+    if os.getenv("MASK_IDENTITY") == "1":
+        for k in ("User_Name", "Source_IP"):
+            if result[k] != "—":
+                result[k] = "Masked"
     return result
 
 

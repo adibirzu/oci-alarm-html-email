@@ -26,10 +26,10 @@ Use an isolated demo compartment. This pilot forwards UpdatePolicy events for th
 | metric_namespace, metric_name | your namespace, PolicyChangeMatches |
 | interval_minutes, offset_seconds, repeat_count | 5, 180, -1 |
 | threshold | 0 |
-| preview_only, mask_ids | true, true for the first check |
+| preview_only, mask_ids, mask_identity | true, true, true for the first check |
 
 5. Plan and inspect the connector, the task and the two policies. Apply only after review. Confirm the connector is ACTIVE, the next run advances and the task reports success. Initial executions can precede IAM propagation. Verify the policy principal is the task OCID, without the Terraform namespace path.
-6. For live delivery, set preview_only to false with an approved test recipient and apply the reviewed plan. The Function masks resource identifiers when enabled. User names and IP addresses remain visible in private mail. Avoid forwarding or publishing raw screenshots.
+6. For live delivery, set preview_only to false with an approved test recipient and apply the reviewed plan. The Function masks resource identifiers when enabled. The original pilot retained actor and IP in private mail. Updated ORM defaults mask both. Review before opting out. This does not mask source logs or metric dimensions. Avoid forwarding or publishing raw screenshots.
 
 ## Test and troubleshoot
 

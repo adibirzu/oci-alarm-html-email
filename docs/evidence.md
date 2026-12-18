@@ -26,3 +26,9 @@ The first task creation failed on the saved search. The revised search retained 
 This is a single demonstration in one region. It does not establish a delivery SLA, complete Audit coverage, exactly-once processing or production readiness. Monitor invocation failures and late events. Reapplying Terraform can reconcile the policy description and generate a new alert.
 
 [Reproduce the test](continuous.md) · [Review IAM](../orm/IAM.md)
+
+## Independent readback on 18 December 2026
+
+The original event was retrieved again from Audit and matched to the Log Analytics record by resource, time to the millisecond and source IP. The Monitoring series matched the task, search, actor and source. Alarm history and two Outlook HTML receipts matched the timeline above. This readback used the original records. It did not trigger a new policy change.
+
+The [six use-case queries](../detections/README.md) were run on the same isolated log window. Only the privilege query had a positive result. The original delivery used the earlier renderer. Review the [release checks](readiness.md) before relying on any newer version.

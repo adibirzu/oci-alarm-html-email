@@ -38,8 +38,15 @@ resource "oci_functions_function" "renderer" {
   depends_on = [data.oci_functions_application.existing]
   lifecycle {
     precondition {
-      condition     = var.preview_only || (!endswith(var.sender, ".invalid") && !endswith(var.recipient, ".invalid") && var.sender != "" && var.recipient != "")
-      error_message = "Configure sender and recipient before enabling delivery."
+      condition = var.preview_only || alltrue([
+        for address in [var.sender, var.recipient] :
+        can(regex("^[^@,;<>[:space:]]+@[^@,;<>[:space:]]+[.][A-Za-z]{2,}$", address)) && !endswith(lower(address), ".invalid")
+      ])
+      error_message = "Use one explicit sender and recipient address before enabling delivery."
+    }
+    precondition {
+      condition     = var.preview_only || local.build || can(regex("^sha256:[0-9a-f]{64}$", var.image_digest))
+      error_message = "Live delivery with a prebuilt image requires its sha256 digest."
     }
   }
   application_id     = var.application_ocid != "" ? var.application_ocid : oci_functions_application.app[0].id
@@ -61,6 +68,7 @@ resource "oci_functions_function" "renderer" {
     SUBJECT_PREFIX     = var.subject_prefix
     PLAYBOOK_TEXT      = var.playbook
     FIELD_ALIASES      = var.field_aliases
+    MASK_IDENTITY      = var.mask_identity ? "1" : "0"
     MASK_RESOURCE_IDS  = var.mask_ids ? "1" : "0"
     LOG_EXPLORER_URL   = var.explorer_url
     COUNT_QUERY        = var.count_query

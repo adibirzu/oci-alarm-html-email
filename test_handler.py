@@ -11,6 +11,7 @@ from test_alert import fire, reset
 class Handler(unittest.TestCase):
     def test_pipeline(self):
         env = dict(
+            PILOT_PREVIEW="0",
             ALARM_ID="demo",
             STATE_NAMESPACE="test",
             STATE_BUCKET="test",
@@ -33,12 +34,21 @@ class Handler(unittest.TestCase):
             def invoke(e):
                 return func.handler(None, io.BytesIO(json.dumps(e).encode()))
 
+            store.put_object.return_value.headers = {"etag": "reserved"}
             send.side_effect = RuntimeError
             self.assertRaises(RuntimeError, invoke, fire)
-            store.put_object.assert_not_called()
+            store.put_object.assert_called_once()
+            self.assertIn(
+                "pending_until", json.loads(store.put_object.call_args.args[3])
+            )
             send.side_effect = None
             self.assertEqual(invoke(fire), "submitted")
-            self.assertEqual(store.put_object.call_args.kwargs, {"if_none_match": "*"})
+            self.assertEqual(
+                store.put_object.call_args_list[-2].kwargs, {"if_none_match": "*"}
+            )
+            self.assertEqual(
+                store.put_object.call_args.kwargs, {"if_match": "reserved"}
+            )
             store.get_object.side_effect = None
             store.get_object.return_value = Mock(
                 headers={"etag": "version1"},
@@ -47,7 +57,7 @@ class Handler(unittest.TestCase):
             self.assertEqual(invoke({"Message": json.dumps(reset)}), "submitted")
             self.assertIn("Historical", send.call_args.args[0].body_html)
             self.assertEqual(
-                store.put_object.call_args.kwargs, {"if_match": "version1"}
+                store.put_object.call_args_list[-2].kwargs, {"if_match": "version1"}
             )
             self.assertNotEqual(func.key(fire), func.key(dict(fire, dedupekey="other")))
             self.assertRaises(

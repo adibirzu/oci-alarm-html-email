@@ -1,0 +1,8 @@
+'Log Source' = 'OCI Audit Logs' and 'Log Group' = '<AUDIT_GROUP>'
+and (
+  Event = 'UpdateSecurityList' or
+  Event = 'AddNetworkSecurityGroupSecurityRules' or
+  Event = 'UpdateNetworkSecurityGroupSecurityRules' or
+  Event = 'RemoveNetworkSecurityGroupSecurityRules'
+)
+| stats count as Matches by 'User Name', Event, 'Source IP'

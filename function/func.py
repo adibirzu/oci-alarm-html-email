@@ -5,6 +5,7 @@ from datetime import datetime, timezone
 from html import escape
 from pathlib import Path
 from string import Template
+from time import time
 
 if __package__:
     from .presentation import details, normalize, suffix, console_action
@@ -27,7 +28,13 @@ def utc(ms):
 def key(event):
     (alarm,) = event["alarmMetaData"]
     stream = event.get("dedupeKey") or event.get("dedupekey")
-    if not stream or not alarm["id"]:
+    if (
+        event.get("dedupeKey")
+        and event.get("dedupekey")
+        and event["dedupeKey"] != event["dedupekey"]
+    ):
+        raise ValueError("Conflicting correlation keys")
+    if not isinstance(stream, str) or not stream.strip() or not alarm["id"]:
         raise ValueError("Missing correlation key")
     return hashlib.sha256(
         json.dumps(
@@ -127,7 +134,16 @@ def allowed_alarm(alarm_id):
 
 
 def handler(ctx, data=None):
-    event = json.loads(data.getvalue())
+    mode = os.getenv("PILOT_PREVIEW", "1")
+    if mode not in ("0", "1"):
+        raise ValueError("Invalid PILOT_PREVIEW")
+    for setting in ("MASK_IDENTITY", "MASK_RESOURCE_IDS"):
+        if os.getenv(setting, "0") not in ("0", "1"):
+            raise ValueError("Invalid masking setting")
+    raw = data.getvalue()
+    if len(raw) > 1024 * 1024:
+        raise ValueError("Alarm payload too large")
+    event = json.loads(raw)
     if isinstance(event.get("Message"), str):
         event = json.loads(event["Message"])
     (alarm,) = event["alarmMetaData"]
@@ -136,7 +152,9 @@ def handler(ctx, data=None):
         raise ValueError("Unexpected alarm")
     signer = oci.auth.signers.get_resource_principals_signer()
     store = oci.object_storage.ObjectStorageClient({}, signer=signer)
-    path = (env["STATE_NAMESPACE"], env["STATE_BUCKET"], key(event))
+    stream = key(event)
+    state_key = "preview-state/" + stream if mode == "1" else stream
+    path = (env["STATE_NAMESPACE"], env["STATE_BUCKET"], state_key)
     try:
         obj = store.get_object(*path)
         previous = json.loads(obj.data.content)
@@ -146,12 +164,16 @@ def handler(ctx, data=None):
             raise
         previous = None
         guard = {"if_none_match": "*"}
+    if previous and "pending_until" in previous:
+        if previous["pending_until"] > time():
+            raise RuntimeError("Delivery pending for this stream")
+        previous = previous["committed"]
     result = process(event, previous)
     if not result:
         return "duplicate-or-stale"
     subject, html, state = result
-    if env.get("PILOT_PREVIEW") == "1":
-        preview = f"preview/{key(event)}/{state['time']}.html"
+    if mode == "1":
+        preview = f"preview/{stream}/{state['time']}.html"
         store.put_object(
             path[0],
             path[1],
@@ -164,6 +186,15 @@ def handler(ctx, data=None):
     req = email_request(
         env["FROM_EMAIL"], env["TO_EMAIL"], env["SENDER_COMPARTMENT"], subject, html
     )
-    EmailDPClient({}, signer=signer).submit_email(req)
-    store.put_object(*path, json.dumps(state).encode(), **guard)
+    client = EmailDPClient({}, signer=signer)
+    if previous:
+        previous = {
+            "time": previous["time"],
+            "rows": [normalize(r, FIELDS) for r in previous["rows"]],
+        }
+    reservation = {"pending_until": time() + 120, "committed": previous}
+    claim = store.put_object(*path, json.dumps(reservation).encode(), **guard)
+    version = claim.headers["etag"]
+    client.submit_email(req, retry_strategy=oci.retry.NoneRetryStrategy())
+    store.put_object(*path, json.dumps(state).encode(), if_match=version)
     return "submitted"

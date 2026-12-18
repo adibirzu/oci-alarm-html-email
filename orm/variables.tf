@@ -140,3 +140,7 @@ variable "repeat_count" {
     error_message = "Invalid repeat_count value."
   }
 }
+variable "mask_identity" {
+  type    = bool
+  default = true
+}

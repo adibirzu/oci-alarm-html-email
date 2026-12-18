@@ -1,0 +1,6 @@
+'Log Source' = 'OCI Audit Logs' and 'Log Group' = '<AUDIT_GROUP>'
+and (
+  Event = 'UpdateBucket' or
+  Event = 'CreatePreauthenticatedRequest'
+)
+| stats count as Matches by 'User Name', Event, 'Source IP'

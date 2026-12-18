@@ -6,6 +6,8 @@
 
 **Managed build** — choose a dedicated OCI DevOps repository containing the [build specification](build_spec.yaml) and [Function source](function/), its full commit SHA and a subnet. Resource Manager orchestrates a native x86 build, private OCIR delivery and digest-pinned Function deployment. A prebuilt image remains optional. Review [IAM](orm/IAM.md) and Plan before Apply. Preview is enabled by default. The alarm and optional schedule are disabled.
 
+[Run the six Audit scenarios](detections/README.md) · [Review release and operations checks](docs/readiness.md) · [Read the production limitations](#reset-and-operational-limits)
+
 ## Continuous Audit demo
 
 [Verified OCI test and delivery timeline](docs/evidence.md) · One real policy update, one metric match and two Outlook receipts. The first Function invocation timed out. The automatic retry succeeded.
@@ -56,6 +58,8 @@ fn list contexts
 cd function
 fn deploy --app "$APP"
 fn config function "$APP" soc-alert PILOT_PREVIEW 1
+fn config function "$APP" soc-alert MASK_IDENTITY 1
+fn config function "$APP" soc-alert MASK_RESOURCE_IDS 1
 fn config function "$APP" soc-alert ALARM_ID "$ALARM_ID"
 fn config function "$APP" soc-alert STATE_NAMESPACE "$STATE_NAMESPACE"
 fn config function "$APP" soc-alert STATE_BUCKET "$STATE_BUCKET"
@@ -100,5 +104,7 @@ Stop publishing to that stream. Wait for the [internal reset and evaluation slac
 - One alarm metadata entry per event. The Function checks the alarm ID and groups state by alarm, notification mode and stream key. See the [message schema](https://docs.oracle.com/en-us/iaas/Content/Monitoring/alarm-message-format.htm).
 - Direct dimensions take priority. For a split stream with no dimensions, eligible RESET or FIRING_TO_OK messages reuse the last single firing row for up to 24 hours, clearly marked historical. Missing and grouped context never infer an identity. RESET does not establish incident resolution.
 - The six fields are escaped for HTML. Treat previews, logs and email as sensitive. Review log verbosity before using real data.
-- Preview and sending share state. A previously previewed event is skipped on replay. Use a new stream. Equal or older timestamps are ignored while state exists. Concurrent deliveries and failures after email submission can duplicate mail. Evaluate durable queuing, per-stream serialization, retries and alerting before production use.
+- The current renderer uses separate preview and live state. Preview is the default when PILOT_PREVIEW is absent. Only 0 selects live delivery. Older versions shared state. Existing live keys are retained, so use a fresh event when upgrading.
+- A conditional 120-second reservation limits overlapping sends. Failed or ambiguous attempts can delay a stream. If the provider accepted a message before the state write failed, a later retry can still duplicate it. See [failure handling and rollout gates](docs/readiness.md).
+- New ORM configurations mask actor and source IP by default. This protects the generated HTML and new stored rows, not Audit, Monitoring dimensions, earlier state or the raw topic. Review migration, retention and subscriber permissions.
 - Roll back by setting PILOT_PREVIEW to 1, disabling the pilot alarm, then disconnecting only the dedicated subscription. Confirm the original alert path still works. Review residual IAM grants, images, DNS and storage with their owners before cleanup.

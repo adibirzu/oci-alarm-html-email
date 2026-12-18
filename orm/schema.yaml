@@ -25,6 +25,7 @@ variableGroups:
   - sender_compartment_ocid
   - preview_only
   - mask_ids
+  - mask_identity
   - create_function_policy
 - title: Message
   variables:
@@ -123,6 +124,10 @@ variables:
     required: false
     default: true
     description: Write HTML previews to the private bucket instead of submitting mail.
+  mask_identity:
+    title: Mask user name and source IP in email and state
+    type: boolean
+    default: true
   mask_ids:
     title: Mask ids
     type: boolean
