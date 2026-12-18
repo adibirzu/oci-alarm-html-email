@@ -10,6 +10,8 @@
 
 ## Continuous Audit demo
 
+[OCI Console screenshots and configuration checks](docs/console.md)
+
 [Two verified OCI tests and delivery timelines](docs/evidence.md) · The hardened Function delivered FIRING and automatic RESET to Outlook for a real IAM policy update. Both emails retained the operation and saved search name while masking the actor, source IP and two identifiers.
 
 ![IAM policy alert architecture](docs/architecture.png)

@@ -1,5 +1,7 @@
 # Follow one policy update from Audit to Outlook
 
+[OCI Console screenshots and configuration checks](console.md)
+
 Use an isolated demo compartment. This pilot forwards UpdatePolicy events for the stack's own renderer policy only. The rule also matches changes to the description, failed attempts with the same target ID and legitimate administrative work. Check the response and changed statements before drawing conclusions.
 
 ![Architecture from Audit to Email Delivery](architecture.png)

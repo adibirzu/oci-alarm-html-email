@@ -1,5 +1,7 @@
 # OCI pilot verification
 
+[OCI Console screenshots and configuration checks](console.md)
+
 ## Hardened Function test on 18 December 2026
 
 The pilot used the [Function source at 8ad4bda](https://github.com/adibirzu/oci-alarm-html-email/tree/8ad4bda3b77e9d45b3ee325f97a4d52a6f66e94f/function). All six files in the private build commit matched the public source ZIP. OCI DevOps built and tested the image on its native runner and published it to private OCIR. The active Function digest matched the registry. The temporary source push token was revoked and its absence verified.
