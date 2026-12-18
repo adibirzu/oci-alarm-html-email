@@ -1,6 +1,6 @@
 # Release checks and operating limits
 
-This repository is an independent demonstration. The previous live run proves the pipeline described in [the evidence](evidence.md). Treat changes to source, dependencies, IAM, subnet, recipient or build as a separate release. A historical receipt does not qualify a new image.
+This repository is an independent demonstration. The [two live runs](evidence.md) verified the IAM policy alert path, including a repeat with the hardened Function. Treat changes to source, dependencies, IAM, subnet, recipient or build as a separate release. A historical receipt does not qualify a new image.
 
 ## Before any promotion
 

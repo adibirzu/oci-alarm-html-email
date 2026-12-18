@@ -10,7 +10,7 @@
 
 ## Continuous Audit demo
 
-[Verified OCI test and delivery timeline](docs/evidence.md) · One real policy update, one metric match and two Outlook receipts. The first Function invocation timed out. The automatic retry succeeded.
+[Two verified OCI tests and delivery timelines](docs/evidence.md) · The hardened Function delivered FIRING and automatic RESET to Outlook for a real IAM policy update. Both emails retained the operation and saved search name while masking the actor, source IP and two identifiers.
 
 ![IAM policy alert architecture](docs/architecture.png)
 
